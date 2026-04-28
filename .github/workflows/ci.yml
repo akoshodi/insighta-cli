@@ -1,0 +1,29 @@
+name: CLI CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+
+      - name: Verify Formatting
+        run: |
+          test -z "$(gofmt -l .)" || (echo 'Run gofmt on files above' && exit 1)
+
+      - name: Build
+        run: go build ./cmd/insighta
+
+      - name: Test
+        run: go test ./...
